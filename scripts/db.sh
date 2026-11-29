@@ -3,7 +3,7 @@
 #
 # Runs the sqlite3 CLI — never `node -e` with better-sqlite3, which never closes
 # the db handle, so the node process hangs and you have to kill it. Defaults to
-# the NUC database (the source of truth); the local data/duckwerks.db is a stale
+# the box's database on MCA (the source of truth); the local data/duckwerks.db is a stale
 # copy. Use --local only when you deliberately want that stale copy.
 #
 # Usage:
@@ -16,8 +16,8 @@
 # bypass of the confirm step.
 set -euo pipefail
 
-NUC_HOST="duckops@fedora.local"   # duckops owns /srv and the db file
-NUC_DB="/srv/duckwerks/dash/data/duckwerks.db"   # persistent state dir (post Duck Ops cutover)
+BOX_HOST="duckops@mca.lan"   # duckops owns /srv and the db file
+BOX_DB="/srv/duckwerks/dash/data/duckwerks.db"   # persistent state dir (post Duck Ops cutover)
 LOCAL_DB="$(cd "$(dirname "$0")/.." && pwd)/data/duckwerks.db"
 
 USE_LOCAL=0
@@ -41,5 +41,5 @@ fi
 if [[ "$USE_LOCAL" == "1" ]]; then
   printf '%s\n' "$SQL" | sqlite3 "$LOCAL_DB"
 else
-  printf '%s\n' "$SQL" | ssh "$NUC_HOST" sqlite3 "$NUC_DB"
+  printf '%s\n' "$SQL" | ssh -o ConnectTimeout=10 "$BOX_HOST" sqlite3 "$BOX_DB"
 fi
