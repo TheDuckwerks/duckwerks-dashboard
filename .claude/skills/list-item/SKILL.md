@@ -78,6 +78,8 @@ Based on intake + category, assess what you know vs. what you need:
 
 **Lot assignment:** Call `GET https://dash.pond.duckwerks.com/api/lots` to get the lot list. Present the names and ask which lot this item belongs to. Save `lot_id` and `lot_name` to gap_analysis data. If the API is unreachable, ask the user directly.
 
+**New lot:** if none fits, agree a name with Geoff, show the exact call, then `POST https://dash.pond.duckwerks.com/api/lots` with `{ "name": "...", "notes": "..." }` and save the returned `id`. Don't put cost on the lot (`lots.total_cost` is unused); cost basis is per item, set after posting (Phase 8). Record each item's basis in `intake.data.cost_basis` now.
+
 If other gaps exist, ask 1-2 targeted questions. Do NOT open-ended web search.
 
 Output a brief "here's what I know, here's what I'm assuming" summary and confirm before proceeding.
@@ -166,6 +168,8 @@ Produce the full eBay listing metadata block.
 
 > **TODO:** validate required aspects against live eBay category data via `GET https://dash.pond.duckwerks.com/api/ebay/aspects`.
 
+Until that exists, a missing required aspect surfaces at publish as `errorId 25002` naming the field (e.g. category 164 CPUs requires `Processor Model`). Add the named aspect to `item_specifics` and retry once; the failed attempt leaves no live listing or dash item behind, so the retry is safe. Known category requirements belong in the category's entry in `docs/ebay-category-map.json`.
+
 ### Phase 8 — Listing
 Present final review: title, price, condition, key metadata, description preview.
 
@@ -175,6 +179,8 @@ User approves.
 - Look for files in `docs/listing-sessions/<slug>/photos/` (jpg, jpeg, png)
 - If the folder is empty or missing: tell the user, ask them to drop photos there and confirm before continuing. Do not post without at least one photo.
 - If photos are present: read each file, base64-encode the contents, include in the payload as `{ filename, base64 }`
+- **Size before posting.** The whole payload, photos included, is capped at 20MB, and base64 adds a third. Phone originals (3000-4000px, 2-5MB) blow through it at about six photos. Move originals to `photos/original/` and write 1600px copies (eBay's display maximum) into `photos/`, named `01-...jpg` in display order, photo 1 being the main image: `magick <orig> -auto-orient -resize '1600x1600>' -strip -quality 85 photos/01-<name>.jpg`. Read only the top level of `photos/`.
+- **Review photos against the copy** before posting: everything pictured must be included, and everything listed as included should be pictured. Parts that belong to a different listing must not appear in the shots.
 
 Write `docs/listing-sessions/<slug>/listing.md` — clean, sectioned, copy-paste ready. One fenced block per field (title, price, min offer, category, condition, duration, shipping, returns, item specifics, description, condition field).
 
@@ -199,6 +205,11 @@ Assemble payload from checkpoint phases `copy` + `metadata`:
 ```
 
 On success: report the returned `listingId` and `url`. Update checkpoint `listing.data` with `{ file, listingId, url }`.
+
+**After posting, through the API (never `scripts/db.sh` for single items):**
+1. Verify: `GET https://dash.pond.duckwerks.com/api/items` and find the item by `sku`. It should be `Listed` with the right `list_price`; the lot comes back nested as `lot: { id, name }`, not `lot_id`.
+2. Set cost basis: `/list-item` always writes `cost: 0`. Show Geoff `PATCH /api/items/<id> { "cost": <basis> }` with the basis from intake, then run it on confirmation.
+3. Batches: post the first item, have Geoff check it on eBay, then post the rest and set their costs.
 
 On error: show the error message and tell the user what to fix. Do not mark listing phase done until the POST succeeds.
 

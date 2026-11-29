@@ -1,6 +1,15 @@
 # Session Log
 _Most recent first. Update this at the end of every session._
 
+## 2026-11-28 - PC-Parts batch posted; db.sh was pointing at the dead NUC
+
+Posted the four AM4 parts (lot 16, PC-Parts): B550M Pro4 168893351843 ($75), Ryzen 5 5600 168893356894 ($120), GT 710 168893356611 ($25), Vengeance LPX 16GB 168893356708 ($70). Costs set per item via `PATCH /api/items` (40/100/10/60). Geoff checked all four live.
+
+- **`scripts/db.sh` had been broken since the 2026-07 MCA cutover**: it still ssh'd to `duckops@fedora.local`, which no longer resolves, so every call failed or hung. The August NUC-to-MCA doc pass fixed the docs but not the script. Now `duckops@mca.lan` with a connect timeout (7ea75de). Found because I reached for it for single-item reads the API already covers; the API is the door for those.
+- **Photo review caught copy errors before posting**: the board's SATA cables, manual and disc were in the box but the copy said otherwise, and the AM4 backplate and retention clips belonged with the board, not the CPU set. Geoff reshot the CPU group and cleaned the Wraith.
+- **CPU category 164 requires `Processor Model`**; first publish failed on it, retry with the aspect went through with no duplicate.
+- **list-item skill gaps filled**: new-lot creation (Phase 2), the required-aspect retry (Phase 7), photo sizing to 1600px with originals kept aside and a photos-vs-copy review (Phase 8), and the post-publish verify and cost-basis step via the API.
+
 ## 2026-11-26 - eBay sold comps via Trawl (v2.0.63)
 
 SerpAPI's sold filter had been dead since July (eBay login wall, #168), leaving sold comps as a manual bookmarklet pull. Nested a trial of trawl.dev's eBay sold-listings API and swapped it in.

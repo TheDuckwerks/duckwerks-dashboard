@@ -59,7 +59,10 @@
       "conditions": {
         "Used": "USED_EXCELLENT",
         "For Parts": "FOR_PARTS_OR_NOT_WORKING"
-      }
+      },
+      "required_aspects": [
+        "Processor Model"
+      ]
     },
     "Computers > Graphics/Video Cards": {
       "ebay_category_id": "27386",
