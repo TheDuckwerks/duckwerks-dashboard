@@ -83,8 +83,12 @@
       }
     },
     "listing": {
-      "done": false,
-      "data": null
+      "done": true,
+      "data": {
+        "file": "listing.md",
+        "listingId": "168893356611",
+        "url": "https://ebay.com/itm/168893356611"
+      }
     }
   }
 }

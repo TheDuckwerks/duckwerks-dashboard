@@ -71,7 +71,8 @@
           "Clock Speed": "3.5 GHz",
           "Max. Turbo Frequency": "4.4 GHz",
           "L3 Cache": "32 MB",
-          "Thermal Design Power": "65 W"
+          "Thermal Design Power": "65 W",
+          "Processor Model": "AMD Ryzen 5 5600"
         },
         "lot_id": 16,
         "lot_name": "PC-Parts",
@@ -80,8 +81,12 @@
       }
     },
     "listing": {
-      "done": false,
-      "data": null
+      "done": true,
+      "data": {
+        "file": "listing.md",
+        "listingId": "168893356894",
+        "url": "https://ebay.com/itm/168893356894"
+      }
     }
   }
 }

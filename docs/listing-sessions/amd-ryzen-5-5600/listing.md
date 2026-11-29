@@ -45,6 +45,7 @@ Account default return policy
 Brand: AMD
 Product Line: AMD Ryzen 5
 Model: AMD Ryzen 5 5600
+Processor Model: AMD Ryzen 5 5600
 MPN: 100-100000927BOX
 Socket Type: AM4
 Number of Cores: 6
