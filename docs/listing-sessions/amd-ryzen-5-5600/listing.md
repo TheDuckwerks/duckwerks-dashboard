@@ -74,5 +74,5 @@ Sold As Is.
 
 ## Condition field
 ```
-Used, tested working, pulled from a working system. Includes original box and stock Wraith Stealth cooler. No integrated graphics, a graphics card is required.
+Used, tested working, pulled from a working system. Includes original box and stock Wraith Stealth cooler. The cooler has old thermal paste on it, clean and reapply before use. No integrated graphics, a graphics card is required.
 ```
