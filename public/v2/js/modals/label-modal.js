@@ -312,17 +312,21 @@ document.addEventListener('alpine:init', () => {
 
       const saveRec = async (rec, { sale_price, platform_order_num, shipping_cost, fees }) => {
         const listing = dw.activeListing(rec);
+        const multi   = rec.quantity > 1;
+        // multi-unit: this sale's own order (by platform order number), never an earlier sale's
+        const existing = dw.orderFor(rec, platform_order_num);
         let orderId;
-        if (rec.order) {
-          await dw.updateOrder(rec.order.id, { sale_price, date_sold: dateSold, platform_order_num, fees });
-          orderId = rec.order.id;
+        if (existing) {
+          await dw.updateOrder(existing.id, { sale_price, date_sold: dateSold, platform_order_num, fees });
+          orderId = existing.id;
         } else {
           const newOrder = await dw.createOrder({ listing_id: listing?.id || null, sale_price, date_sold: dateSold, platform_order_num, fees });
           orderId = newOrder.id;
         }
-        if (rec.status !== 'Sold') await dw.updateItem(rec.id, { status: 'Sold' });
+        // multi-unit status is the server's call (quantity_sold vs quantity on createOrder)
+        if (!multi && rec.status !== 'Sold') await dw.updateItem(rec.id, { status: 'Sold' });
         const shipmentFields = { ...tracking, shipping_cost };
-        if (rec.shipment) await dw.updateShipment(rec.shipment.id, shipmentFields);
+        if (existing?.shipment) await dw.updateShipment(existing.shipment.id, shipmentFields);
         else              await dw.createShipment({ order_id: orderId, ...shipmentFields });
       };
 

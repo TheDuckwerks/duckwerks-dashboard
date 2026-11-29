@@ -15,7 +15,7 @@ document.addEventListener('alpine:init', () => {
     orders() {
       if (!this.item) return [];
       return (this.item.listings || [])
-        .flatMap(l => l.order ? [l.order] : [])
+        .flatMap(l => l.orders || [])
         .sort((a, b) => (a.date_sold || '').localeCompare(b.date_sold || ''));
     },
 

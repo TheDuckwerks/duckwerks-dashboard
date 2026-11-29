@@ -89,9 +89,10 @@ document.addEventListener('alpine:init', () => {
           });
           return { order, items };
         })
-        .filter(({ items }) => {
+        .filter(({ order, items }) => {
           const matched    = items.filter(i => i.rec);
-          const allShipped = matched.every(i => i.rec.shipment?.tracking_number);
+          // shipped is per sale: a multi-unit item's earlier shipped sale must not hide this one
+          const allShipped = matched.every(i => dw.orderFor(i.rec, order.orderId)?.shipment?.tracking_number);
           return matched.length > 0 && !allShipped;
         })
         // sort by buyer so same-buyer orders cluster (combine candidates sit adjacent)

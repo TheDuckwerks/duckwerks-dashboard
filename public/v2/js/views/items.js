@@ -104,7 +104,7 @@ document.addEventListener('alpine:init', () => {
       const rows = [];
       for (const r of this.rows) {
         if (r.quantity > 1) {
-          const orders = (r.listings || []).flatMap(l => l.order ? [l.order] : []);
+          const orders = (r.listings || []).flatMap(l => l.orders || []);
           if (orders.length === 0) {
             rows.push({ _isMultiUnit: true, _item: r, _order: null, _key: `item-${r.id}`, _trackingId: null });
           } else {

@@ -241,6 +241,16 @@ document.addEventListener('alpine:init', () => {
       return active.reduce((best, l) => estNet(l) > estNet(best) ? l : best, active[0]);
     },
 
+    // The local order behind one platform sale. Single-unit items have one order, so
+    // it's r.order. Multi-unit items have one per sale on the same listing, so match by
+    // platform order number; null means this sale has no local order yet.
+    orderFor(r, platformOrderNum) {
+      if (!(r.quantity > 1)) return r.order || null;
+      if (!platformOrderNum) return null;
+      return (r.listings || []).flatMap(l => l.orders || [])
+        .find(o => o.platform_order_num === platformOrderNum) || null;
+    },
+
     // Site label — 'Multiple' when item has more than one active listing
     siteLabel(r) {
       const active = (r.listings || []).filter(l => l.status === 'active');
@@ -478,8 +488,8 @@ document.addEventListener('alpine:init', () => {
       const byId = {};
       for (const r of this.records) {
         if (r.quantity > 1) {
-          for (const l of (r.listings || [])) {
-            const s = l.order?.shipment;
+          for (const o of (r.listings || []).flatMap(l => l.orders || [])) {
+            const s = o.shipment;
             if (s?.tracking_id) byId[s.tracking_id] = s;
           }
         } else if (r.status === 'Sold' && r.shipment?.tracking_id) {

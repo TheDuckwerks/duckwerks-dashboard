@@ -22,18 +22,19 @@ function buildItem(row) {
   `).all(row.id);
 
   const listings = listingRows.map(l => {
-    const order = db.prepare('SELECT * FROM orders WHERE listing_id = ?').get(l.id);
-    let orderObj = null;
-    if (order) {
+    // A multi-quantity eBay listing carries one order per sale, so load them all.
+    // `order` stays the first one for single-unit callers; `orders` is the full set.
+    const orders = db.prepare('SELECT * FROM orders WHERE listing_id = ? ORDER BY id').all(l.id).map(order => {
       const shipment = db.prepare('SELECT * FROM shipments WHERE order_id = ?').get(order.id);
-      orderObj = {
+      return {
         ...order,
         // Realized shipping is the shipment's actual cost only — never the listing
         // estimate (#137). Missing cost means no recorded label: subtract nothing.
         profit: order.sale_price - (order.fees ?? 0) - row.cost - (shipment?.shipping_cost ?? 0),
         shipment: shipment || null,
       };
-    }
+    });
+    const orderObj = orders[0] || null;
     return {
       id:                  l.id,
       item_id:             l.item_id,
@@ -52,6 +53,7 @@ function buildItem(row) {
         fee_on_shipping: l.fee_on_shipping,
       },
       order: orderObj,
+      orders,
     };
   });
 
