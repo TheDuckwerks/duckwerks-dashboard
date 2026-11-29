@@ -1,6 +1,18 @@
 # Session Log
 _Most recent first. Update this at the end of every session._
 
+## 2026-11-28 - Price-drop round on slow movers (#172)
+
+Sales are slow, so Geoff asked for help picking price drops. No download was needed: `POST /api/ebay/traffic` gives live 30-day views and impressions per listing. The Seller Hub traffic CSV plus `scripts/ebay-traffic-merge.js` is the richer offline path.
+
+- **The read:** 46 older eBay listings (124-265 days up) had 29,355 impressions and 161 views in 30 days. 13 had no views, 22 had 1-4, and 9 had 5 or more.
+- **Comped the 9 with 5+ views** through `/api/comps/search` (Trawl, 9 credits, about 22 used this month). Only four were over market: DWG-171 $19->16, DWG-233 $20->17, DWG-079 $16->14, DWG-282 $16->14. The baseball lot went $18->17 on Geoff's call (its search found no comps). The iMac PSU went $25->22 and the cooling bundle $25->20, both from the July comps banked in their listing sessions. The logic board was held at $50.
+- **DWG-254 Saint Pro was underpriced, not overpriced.** Its blob carries the run "Kristin Tattar 2022 World Champion", but the live title left it out, and that stamp sells for $27-30 landed. I set a `list_title` override, and the price stays $20.
+- **Held:** DWG-242 and DWG-199, which were already under comps, and DWG-128, whose prototype version is unclear (Gyropalooza 2024 lands $20-25; V2 SimonLine sold $39-50).
+- **Mechanics:** for discs, `PATCH /api/listings/:id { list_price }` then `POST /api/ebay/bulk-update { disc: { id, ...metadata } }`. For one-offs, `POST /api/ebay/update-item { sku, price }`, which keeps the live title and description. Both paths write price_history. eBay's Browse data (`/api/ebay/listings`) lagged the price change, so confirm on the listing page. The first baseball `update-item` failed with errorId 25604 "Availability not found", and the identical retry succeeded.
+- **DWG-002 and DWG-211 were still Listed in dash** after being pulled from eBay over a wrong-disc shipment. They are now recorded Sold at $0 with $0 shipping (orders 426 and 427, listing shipping_estimate 0). `POST /api/orders` stores `sale_price: 0` as NULL (`sale_price || null`), so a follow-up PATCH set the real zero.
+- **Follow-up:** #172 holds the baselines and the re-read around 2026-12-12. The comic lots are the next candidates.
+
 ## 2026-11-28 - PC-Parts batch posted; db.sh was pointing at the dead NUC
 
 Posted the four AM4 parts (lot 16, PC-Parts): B550M Pro4 168893351843 ($75), Ryzen 5 5600 168893356894 ($120), GT 710 168893356611 ($25), Vengeance LPX 16GB 168893356708 ($70). Costs set per item via `PATCH /api/items` (40/100/10/60). Geoff checked all four live.
