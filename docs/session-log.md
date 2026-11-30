@@ -1,6 +1,17 @@
 # Session Log
 _Most recent first. Update this at the end of every session._
 
+## 2026-11-29 - Multi-unit eBay sales, second sale onward (v2.0.64)
+
+The four AM4 parts sold overnight, plus a second Innova towel (item 482, a 15-qty listing). Dash's Ship view showed 4 orders to eBay's 5. This was the first time a multi-quantity listing had sold twice, and nothing past the first sale had ever been exercised.
+
+- **Root cause:** `buildItem` attached one order per listing (`.get`), and the Ship filter called an order shipped if `rec.shipment` had tracking, so the October towel sale hid today's. Worse, label save updated `rec.order`/`rec.shipment` in place, so shipping it from dash would have overwritten the October order and shipment.
+- **Fix (c6729fc):** listings now carry `orders` (all) alongside `order` (first). `$store.dw.orderFor(rec, platformOrderNum)` matches a multi-unit sale by eBay order number, and the Ship filter, label save, Sold rows, multi-unit modal and tracker cache use it. Label save no longer sets a multi-unit item to Sold; the server already does that when `quantity_sold` reaches `quantity`.
+- **Data:** the towel was `Sold` at 1/15, almost certainly from the old label path. It's back to `Listed` with Geoff's OK, the only such item. Geoff shipped the towel through dash: order 429 and shipment 402 were created, order 417 was untouched, and quantity_sold went to 2. eBay shows the order FULFILLED.
+- **Sold view (cfb82a3):** filtered on item status, so a partly sold item didn't show. It now includes any item with a sale, and the WHEN window narrows a multi-unit item to the orders inside it.
+- **Totals (a39f5d8):** `soldRecords` is replaced by `$store.dw.sales`, one entry per sale (each multi-unit order carries its own order and shipment, keyed `_key`). Tape, home KPIs, recently sold, income windows, the momentum chart and the items view's filtered totals all count sales. The expected tape went from 429 sold / $17,097 to 431 / $17,117, checked against the db, not the page.
+- **Left alone:** the COST total counts a multi-unit item's per-unit cost once, not times quantity. Geoff isn't tracking profit closely now; dash is a sell-as-it-shows-up tool.
+
 ## 2026-11-28 - Price-drop round on slow movers (#172)
 
 Sales are slow, so Geoff asked for help picking price drops. No download was needed: `POST /api/ebay/traffic` gives live 30-day views and impressions per listing. The Seller Hub traffic CSV plus `scripts/ebay-traffic-merge.js` is the richer offline path.

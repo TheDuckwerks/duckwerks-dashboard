@@ -68,7 +68,7 @@ All credentials injected server-side from `.env` — never exposed to the browse
 - `PATCH /api/inventory/:sku` — partial update; merges `metadata` rather than replacing it, then re-normalizes it via `normalizeBlob`. Also re-materializes `items.name` for disc categories via `resolveDiscTitle` (never touches a `Sold` item's name)
 
 **server/items.js** (mounted at `/api/items`)
-- `GET /api/items` — all items with nested listings, order, shipment, category, lot
+- `GET /api/items` — all items with nested listings, order, shipment, category, lot. Each listing carries `orders` (every sale, each with its `shipment`) and `order` (the first). A multi-unit eBay listing has one order per sale, so match a sale by `platform_order_num` (`$store.dw.orderFor`), never `rec.order`
 - `POST /api/items` — create item. Body: `{ name, category_id, lot_id, cost, notes, quantity }` (`name` required; `quantity` defaults to 1)
 - `PATCH /api/items/:id` — update item fields (`name`, `status`, `category_id`, `lot_id`, `cost`, `notes`, `quantity`)
 - `DELETE /api/items/:id` — delete item; cascades to its listings, orders, shipments
