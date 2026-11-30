@@ -201,7 +201,23 @@ document.addEventListener('alpine:init', () => {
 
     // ── Computed record sets ──────────────────────────────────────────────────
     get listedRecords() { return this.records.filter(r => r.status === 'Listed'); },
-    get soldRecords()   { return this.records.filter(r => r.status === 'Sold'); },
+    // One entry per sale, for every money total and sold list. A single-unit item is one
+    // sale (its record). A multi-unit item is one entry per order, carrying that order and
+    // its shipment, so its sales count before it sells out and each one counts once.
+    // _key is the unique x-for key (an item id repeats across a multi-unit item's sales).
+    get sales() {
+      const out = [];
+      for (const r of this.records) {
+        if (r.quantity > 1) {
+          for (const o of (r.listings || []).flatMap(l => l.orders || [])) {
+            out.push({ ...r, order: o, shipment: o.shipment || null, _key: `order-${o.id}` });
+          }
+        } else if (r.status === 'Sold') {
+          out.push({ ...r, _key: `item-${r.id}` });
+        }
+      }
+      return out;
+    },
 
     // Lots: _lots from API enriched with their items array
     get lots() {

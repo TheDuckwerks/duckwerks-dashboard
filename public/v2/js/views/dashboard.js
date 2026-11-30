@@ -36,10 +36,10 @@ document.addEventListener('alpine:init', () => {
       return Alpine.store('dw').records.reduce((s, r) => s + (r.cost || 0), 0);
     },
     get revenue() {
-      return Alpine.store('dw').soldRecords.reduce((s, r) => s + (r.order?.sale_price || 0), 0);
+      return Alpine.store('dw').sales.reduce((s, r) => s + (r.order?.sale_price || 0), 0);
     },
     get profit() {
-      return Alpine.store('dw').soldRecords.reduce((s, r) => s + (r.order?.profit || 0), 0);
+      return Alpine.store('dw').sales.reduce((s, r) => s + (r.order?.profit || 0), 0);
     },
     get pipeline() {
       return Alpine.store('dw').pipeline;
@@ -48,10 +48,10 @@ document.addEventListener('alpine:init', () => {
       return this.profit + this.pipeline;
     },
     get soldCost() {
-      return Alpine.store('dw').soldRecords.reduce((s, r) => s + (r.cost || 0), 0);
+      return Alpine.store('dw').sales.reduce((s, r) => s + (r.cost || 0), 0);
     },
     get soldShipping() {
-      return Alpine.store('dw').soldRecords.reduce((s, r) => s + (r.shipment?.shipping_cost || 0), 0);
+      return Alpine.store('dw').sales.reduce((s, r) => s + (r.shipment?.shipping_cost || 0), 0);
     },
     get preppingCount() {
       return Alpine.store('dw').records.filter(r => r.status === 'Prepping').length;
@@ -89,7 +89,7 @@ document.addEventListener('alpine:init', () => {
     },
 
     get recentlySold() {
-      return [...Alpine.store('dw').soldRecords]
+      return [...Alpine.store('dw').sales]
         .filter(r => r.order?.date_sold)
         .sort((a, b) => new Date(b.order.date_sold) - new Date(a.order.date_sold))
         .slice(0, 30);
@@ -116,7 +116,7 @@ document.addEventListener('alpine:init', () => {
     soldInWindow(days) {
       const dw     = Alpine.store('dw');
       const cutoff = new Date(Date.now() - days * 86400000);
-      return dw.soldRecords.filter(r => {
+      return dw.sales.filter(r => {
         if (!r.order?.date_sold) return false;
         return new Date(r.order.date_sold) >= cutoff;
       });

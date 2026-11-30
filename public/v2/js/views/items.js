@@ -279,10 +279,13 @@ document.addEventListener('alpine:init', () => {
         return;
       }
       const rows = this.rows;
+      // per sale, like $store.dw.sales: each multi-unit order counts, not the item once
+      const orders = rows.flatMap(r => r.quantity > 1 ? this._unitOrders(r)
+                                     : (r.status === 'Sold' && r.order ? [r.order] : []));
       dw.setFilteredKpis({
         cost:     rows.reduce((s, r) => s + (r.cost || 0), 0),
-        revenue:  rows.filter(r => r.status === 'Sold').reduce((s, r) => s + (r.order?.sale_price || 0), 0),
-        profit:   rows.filter(r => r.status === 'Sold').reduce((s, r) => s + (r.order?.profit || 0), 0),
+        revenue:  orders.reduce((s, o) => s + (o.sale_price || 0), 0),
+        profit:   orders.reduce((s, o) => s + (o.profit || 0), 0),
         inv:      rows.length,
         listed:   rows.filter(r => r.status === 'Listed').length,
         forecast: rows.filter(r => r.status === 'Listed').reduce((s, r) => s + dw.estProfit(r), 0),

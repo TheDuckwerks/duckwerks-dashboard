@@ -44,7 +44,7 @@ document.addEventListener('alpine:init', () => {
         net[s]   = Array(WINDOWS.length).fill(0);
       }
 
-      for (const r of dw.soldRecords) {
+      for (const r of dw.sales) {
         const raw = r.order?.date_sold;
         if (!raw) continue;
         const sold     = new Date(raw + (raw.includes('T') ? '' : 'T00:00:00'));
@@ -85,7 +85,7 @@ document.addEventListener('alpine:init', () => {
 
     buildMomentumChart() {
       const dw = Alpine.store('dw');
-      if (dw.soldRecords.length === 0) return;
+      if (dw.sales.length === 0) return;
 
       const { net, overage, hasFacebook } = this.momentumData();
       const labels = ['3d', '7d', '14d', '30d'];

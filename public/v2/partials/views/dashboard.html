@@ -39,7 +39,7 @@
                 <span x-text="Math.round(revenue).toLocaleString('en-US')"></span>
               </div>
               <div class="kpi-meta">
-                <span x-text="$store.dw.soldRecords.length + ' sold'"></span>
+                <span x-text="$store.dw.sales.length + ' sold'"></span>
                 <span class="pos" x-show="tape24h > 0" x-text="'+$' + Math.round(tape24h).toLocaleString() + ' · 24h'"></span>
               </div>
             </div>
@@ -187,7 +187,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <template x-for="r in recentlySold" :key="r.id">
+                  <template x-for="r in recentlySold" :key="r._key">
                     <tr @click="$store.dw.openModal('item', r.id)" style="cursor:pointer">
                       <td class="date" x-text="soldDate(r)"></td>
                       <td class="nm" x-text="r.name"></td>

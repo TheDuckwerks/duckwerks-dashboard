@@ -30,13 +30,13 @@
       </template>
     </div>
     <div class="tape-item">recov
-      <b class="up" x-text="'$' + Alpine.store('dw').soldRecords.reduce((s,r)=>s+(r.order?.sale_price||0),0).toLocaleString('en-US',{maximumFractionDigits:0})"></b>
+      <b class="up" x-text="'$' + Alpine.store('dw').sales.reduce((s,r)=>s+(r.order?.sale_price||0),0).toLocaleString('en-US',{maximumFractionDigits:0})"></b>
       <template x-if="Alpine.store('dw').filteredKpis">
         <span class="tape-filtered">· <b x-text="'$' + Alpine.store('dw').filteredKpis.revenue.toLocaleString('en-US',{maximumFractionDigits:0})"></b> flt</span>
       </template>
     </div>
     <div class="tape-item">realized
-      <b class="up" x-text="(()=>{const p=Alpine.store('dw').soldRecords.reduce((s,r)=>s+(r.order?.profit||0),0);return(p>=0?'+':'')+' $'+Math.abs(p).toLocaleString('en-US',{maximumFractionDigits:0})})()"></b>
+      <b class="up" x-text="(()=>{const p=Alpine.store('dw').sales.reduce((s,r)=>s+(r.order?.profit||0),0);return(p>=0?'+':'')+' $'+Math.abs(p).toLocaleString('en-US',{maximumFractionDigits:0})})()"></b>
       <template x-if="Alpine.store('dw').filteredKpis">
         <span class="tape-filtered">· <b x-text="(Alpine.store('dw').filteredKpis.profit >= 0 ? '+' : '-') + '$' + Math.abs(Alpine.store('dw').filteredKpis.profit).toLocaleString('en-US',{maximumFractionDigits:0})"></b> flt</span>
       </template>
@@ -60,7 +60,7 @@
       </template>
     </div>
     <div class="tape-item">sold
-      <b x-text="Alpine.store('dw').soldRecords.length"></b>
+      <b x-text="Alpine.store('dw').sales.length"></b>
     </div>
   </div>
   <div class="tape-sys">
