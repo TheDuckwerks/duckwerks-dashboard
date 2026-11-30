@@ -44,7 +44,10 @@ document.addEventListener('alpine:init', () => {
       if (dw.categoryFilter) {
         recs = recs.filter(r => r.category?.name === dw.categoryFilter);
       }
-      if (this.statusFilter !== 'All') {
+      if (this.statusFilter === 'Sold') {
+        // a multi-unit item stays Listed until it sells out, but each sale belongs in Sold
+        recs = recs.filter(r => r.status === 'Sold' || this._unitOrders(r).length > 0);
+      } else if (this.statusFilter !== 'All') {
         recs = recs.filter(r => r.status === this.statusFilter);
       }
       if (this.siteFilters.length > 0) {
@@ -60,7 +63,9 @@ document.addEventListener('alpine:init', () => {
         const hours = { '24h': 30, '3d': 72, '7d': 168, '30d': 720 }[this.dateRange];
         const cutoff = new Date(Date.now() - hours * 3600 * 1000);
         if (this.statusFilter === 'Sold') {
-          recs = recs.filter(r => r.order?.date_sold && new Date(r.order.date_sold + 'T00:00:00') >= cutoff);
+          recs = recs.filter(r => r.quantity > 1
+            ? this._unitOrders(r).length > 0
+            : r.order?.date_sold && new Date(r.order.date_sold + 'T00:00:00') >= cutoff);
         } else {
           recs = recs.filter(r => r.created_at && new Date(r.created_at) >= cutoff);
         }
@@ -100,11 +105,24 @@ document.addEventListener('alpine:init', () => {
     // Expands multi-unit items into per-order rows for the Sold table. Single-unit
     // items pass through as-is. _key is the unique x-for key; _trackingId is the row's
     // shipment tracking_id — the key into the shared $store.dw.trackingData cache (#160).
+    // A multi-unit item's orders (one per sale), narrowed to the WHEN window on the
+    // Sold view so a 24h filter shows today's sale, not every sale the item ever had.
+    _unitOrders(r) {
+      if (!(r.quantity > 1)) return [];
+      let orders = (r.listings || []).flatMap(l => l.orders || []);
+      if (this.statusFilter === 'Sold' && this.dateRange !== 'all') {
+        const hours  = { '24h': 30, '3d': 72, '7d': 168, '30d': 720 }[this.dateRange];
+        const cutoff = new Date(Date.now() - hours * 3600 * 1000);
+        orders = orders.filter(o => o.date_sold && new Date(o.date_sold + 'T00:00:00') >= cutoff);
+      }
+      return orders;
+    },
+
     get soldRows() {
       const rows = [];
       for (const r of this.rows) {
         if (r.quantity > 1) {
-          const orders = (r.listings || []).flatMap(l => l.orders || []);
+          const orders = this._unitOrders(r);
           if (orders.length === 0) {
             rows.push({ _isMultiUnit: true, _item: r, _order: null, _key: `item-${r.id}`, _trackingId: null });
           } else {
